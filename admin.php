@@ -8,21 +8,19 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// ==================== Fetch Bookings ====================
+// Fetch bookings (joined with services)
 $bookings = $conn->query("
-    SELECT b.id, u.username AS customer_name, s.name AS service_name, s.price,
-       b.booking_datetime, b.status
-FROM bookings b
-JOIN users u ON b.user_id = u.id
-JOIN services s ON b.service_id = s.id
-ORDER BY b.booking_datetime DESC
-
+    SELECT b.id, b.customer_name, b.booking_date, b.booking_time,
+           s.name AS service_name, s.price
+    FROM bookings b
+    JOIN services s ON b.service_id = s.id
+    ORDER BY b.booking_date DESC, b.booking_time DESC
 ");
 
-// ==================== Fetch Services ====================
+// Fetch services
 $services = $conn->query("SELECT * FROM services ORDER BY name ASC");
 
-// ==================== Fetch Users ====================
+// Fetch users
 $users = $conn->query("SELECT id, username, role FROM users ORDER BY username ASC");
 ?>
 
@@ -77,7 +75,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY username AS
 
             <div class="d-flex justify-content-between mb-2">
                 <h4>All Bookings</h4>
-                <a href="bookings_create.php" class="btn btn-primary btn-sm">Add Booking</a>
+                <a href="booking_add.php" class="btn btn-primary btn-sm">Add Booking</a>
             </div>
 
             <div class="card">
@@ -99,14 +97,14 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY username AS
                             <?php while ($row = $bookings->fetch_assoc()): ?>
                                 <tr>
                                     <td><?= $row['id'] ?></td>
-                                    <td><?= htmlspecialchars($row['customer_name']) ?></td>
-                                    <td><?= htmlspecialchars($row['service_name']) ?></td>
+                                    <td><?= $row['customer_name'] ?></td>
+                                    <td><?= $row['service_name'] ?></td>
                                     <td>₱<?= number_format($row['price']) ?></td>
                                     <td><?= $row['booking_date'] ?></td>
                                     <td><?= $row['booking_time'] ?></td>
                                     <td>
-                                        <a href="bookings_edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                                        <a href="bookings_delete.php?id=<?= $row['id'] ?>" 
+                                        <a href="booking_edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="booking_delete.php?id=<?= $row['id'] ?>" 
                                            class="btn btn-sm btn-danger"
                                            onclick="return confirm('Delete this booking?')">Delete</a>
                                     </td>
@@ -145,7 +143,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY username AS
                             <?php while ($row = $services->fetch_assoc()): ?>
                                 <tr>
                                     <td><?= $row['id'] ?></td>
-                                    <td><?= htmlspecialchars($row['name']) ?></td>
+                                    <td><?= $row['name'] ?></td>
                                     <td>₱<?= number_format($row['price']) ?></td>
                                     <td>
                                         <a href="service_edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
@@ -189,7 +187,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY username AS
                             <?php while ($row = $users->fetch_assoc()): ?>
                                 <tr>
                                     <td><?= $row['id'] ?></td>
-                                    <td><?= htmlspecialchars($row['username']) ?></td>
+                                    <td><?= $row['username'] ?></td>
                                     <td><?= ucfirst($row['role']) ?></td>
                                     <td>
                                         <a href="user_edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>

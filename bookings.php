@@ -4,13 +4,19 @@ if (!isset($_SESSION['user_id'])) { header("Location: login.php"); exit; }
 
 // Fetch bookings joined with user + service
 $stmt = $conn->query("
-    SELECT b.id, u.username, s.service_name, b.booking_date, b.status
+    SELECT b.id, u.username, s.name, b.booking_date, b.status
     FROM bookings b
     JOIN users u ON b.user_id = u.id
     JOIN services s ON b.service_id = s.id
     ORDER BY b.booking_date DESC
 ");
-$bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$bookings = [];
+if ($stmt && $stmt->num_rows > 0) {
+    while ($row = $stmt->fetch_assoc()) {
+        $bookings[] = $row;
+    }
+}
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -21,7 +27,7 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <body class="container mt-5">
 
 <h2>Bookings</h2>
-<a href="bookings_create.php" class="btn btn-primary mb-3">Add Booking</a>
+<a href="booking_add.php" class="btn btn-primary mb-3">Add Booking</a>
 <a href="admin.php" class="btn btn-secondary mb-3">Back to Dashboard</a>
 
 <table class="table table-bordered table-striped">
@@ -40,12 +46,12 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <tr>
             <td><?= $b['id'] ?></td>
             <td><?= htmlspecialchars($b['username']) ?></td>
-            <td><?= htmlspecialchars($b['service_name']) ?></td>
+            <td><?= htmlspecialchars($b['name']) ?></td>
             <td><?= $b['booking_date'] ?></td>
             <td><?= $b['status'] ?></td>
             <td>
-                <a href="bookings_edit.php?id=<?= $b['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                <a href="bookings_delete.php?id=<?= $b['id'] ?>" class="btn btn-sm btn-danger"
+                <a href="booking_edit.php?id=<?= $b['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                <a href="booking_delete.php?id=<?= $b['id'] ?>" class="btn btn-sm btn-danger"
                    onclick="return confirm('Delete this booking?');">Delete</a>
             </td>
         </tr>

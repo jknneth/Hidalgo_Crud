@@ -2,7 +2,7 @@
 require 'config.php';
 
 // New password
-$new_password = 'Supremo_2481'; // <-- CHANGE THIS
+$new_password = 'Password1234'; // <-- CHANGE THIS
 $hashed = password_hash($new_password, PASSWORD_DEFAULT);
 
 // Update admin password

@@ -3,10 +3,26 @@ require 'config.php';
 if (!isset($_SESSION['user_id'])) { header("Location: login.php"); exit; }
 
 // Fetch users
-$users = $conn->query("SELECT id, username FROM users")->fetchAll(PDO::FETCH_ASSOC);
+$users_result = $conn->query("SELECT id, username FROM users");
+
+$users = [];
+if ($users_result && $users_result->num_rows > 0) {
+    while ($row = $users_result->fetch_assoc()) {
+        $users[] = $row;
+    }
+}
+
 
 // Fetch services
-$services = $conn->query("SELECT id, service_name FROM services")->fetchAll(PDO::FETCH_ASSOC);
+$services_result = $conn->query("SELECT id, name FROM services");
+
+$services = [];
+if ($services_result && $services_result->num_rows > 0) {
+    while ($row = $services_result->fetch_assoc()) {
+        $services[] = $row;
+    }
+}
+
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $user_id = $_POST['user_id'];
@@ -44,7 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <select name="service_id" class="form-control mb-3" required>
         <option value="">Select Service</option>
         <?php foreach ($services as $s): ?>
-            <option value="<?= $s['id'] ?>"><?= htmlspecialchars($s['service_name']) ?></option>
+            <option value="<?= $s['id'] ?>"><?= htmlspecialchars($s['name']) ?></option>
         <?php endforeach; ?>
     </select>
 

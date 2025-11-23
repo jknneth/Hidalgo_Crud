@@ -40,8 +40,10 @@ CREATE TABLE IF NOT EXISTS bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     service_id INT NOT NULL,
-    date DATE NOT NULL,
-    time TIME NOT NULL,
+    customer_name VARCHAR(150) NOT NULL,
+    status VARCHAR(150) NOT NULL,
+    booking_date DATE NOT NULL,
+    booking_time TIME NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
