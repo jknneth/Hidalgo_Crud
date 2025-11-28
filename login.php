@@ -2,88 +2,58 @@
 session_start();
 require 'config.php';
 
-// If user is already logged in → redirect to admin dashboard
-if (isset($_SESSION['user_id'])) {
-    header("Location: admin.php");
-    exit;
-}
+$message = "";
 
-$error = '';
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username']);
-    $password = trim($_POST['password']);
-
-    $stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ?");
+    // Check if user exists
+    $stmt = $conn->prepare("SELECT id, username, password, role FROM users WHERE username = ?");
     $stmt->bind_param("s", $username);
     $stmt->execute();
-    $stmt->store_result();
+    $result = $stmt->get_result();
 
-    // Validate user
-    if ($stmt->num_rows > 0) {
-        $stmt->bind_result($id, $db_username, $db_password);
-        $stmt->fetch();
+    if ($result->num_rows === 1) {
+        $row = $result->fetch_assoc();
 
-        if (password_verify($password, $db_password)) {
-            // Login OK → Set session
-            $_SESSION['user_id'] = $id;
-            $_SESSION['username'] = $db_username;
+        if (password_verify($password, $row['password'])) {
 
-            header("Location: admin.php");
-            exit;
+            // SUCCESSFUL LOGIN
+            $_SESSION['user_id'] = $row['id'];
+            $_SESSION['username'] = $row['username'];
+            $_SESSION['role'] = $row['role'];
+
+            header("Location: index.php");
+            exit();
+
         } else {
-            $error = "Invalid username or password.";
+            $message = "❌ Incorrect password.";
         }
     } else {
-        $error = "User not found.";
+        $message = "❌ Username not found.";
     }
 }
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Login - Booking System</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Login</title>
 </head>
+<body>
 
-<body class="bg-light">
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-4">
+<h2>Login</h2>
+<p style="color:red;"><?php echo $message; ?></p>
 
-                <div class="card shadow">
-                    <div class="card-header text-center bg-primary text-white">
-                        <h4>Admin Login</h4>
-                    </div>
+<form method="POST">
+    <label>Username:</label><br>
+    <input type="text" name="username" required><br><br>
 
-                    <div class="card-body">
+    <label>Password:</label><br>
+    <input type="password" name="password" required><br><br>
 
-                        <?php if ($error): ?>
-                            <div class="alert alert-danger"><?= $error ?></div>
-                        <?php endif; ?>
+    <button type="submit">Login</button>
+</form>
 
-                        <form method="POST">
-                            <div class="mb-3">
-                                <label class="form-label">Username</label>
-                                <input type="text" name="username" class="form-control" required>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" name="password" class="form-control" required>
-                            </div>
-
-                            <button class="btn btn-primary w-100">Login</button>
-                        </form>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-    </div>
 </body>
 </html>

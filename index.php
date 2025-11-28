@@ -5,7 +5,6 @@ require 'config.php';
 $services = $conn->query("SELECT id, name, price FROM services ORDER BY name ASC");
 
 // Form handling
-$success = "";
 $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,7 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("siss", $customer_name, $service_id, $booking_date, $booking_time);
 
         if ($stmt->execute()) {
-            $success = "Your booking has been submitted successfully!";
+            // AUTO-REDIRECT TO SCHEDULE PAGE
+            header("Location: view_bookings.php");
+            exit();
         } else {
             $error = "Error saving booking.";
         }
@@ -44,7 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <nav class="navbar navbar-dark bg-primary mb-4">
         <div class="container">
-            <a class="navbar-brand" href="#">Simple Booking System</a>
+            <a class="navbar-brand" href="index.php">Simple Booking System</a>
+            <a class="btn btn-light" href="view_bookings.php">View Bookings</a>
         </div>
     </nav>
 
@@ -59,10 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="card-body">
-
-                        <?php if ($success): ?>
-                            <div class="alert alert-success"><?= $success ?></div>
-                        <?php endif; ?>
 
                         <?php if ($error): ?>
                             <div class="alert alert-danger"><?= $error ?></div>
@@ -79,13 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <label class="form-label">Select Service</label>
                                 <select name="service_id" class="form-control" required>
                                     <option value="">-- Choose a Service --</option>
-
                                     <?php while ($row = $services->fetch_assoc()): ?>
                                         <option value="<?= $row['id'] ?>">
                                             <?= $row['name'] ?> (₱<?= number_format($row['price']) ?>)
                                         </option>
                                     <?php endwhile; ?>
-
                                 </select>
                             </div>
 

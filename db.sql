@@ -1,51 +1,66 @@
--- Database: booking_system
+-- ===========================
+-- DATABASE INITIALIZATION
+-- ===========================
 CREATE DATABASE IF NOT EXISTS booking_system;
 USE booking_system;
 
 -- ===========================
 -- 1. USERS TABLE
 -- ===========================
-CREATE TABLE IF NOT EXISTS users (
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    role ENUM('admin','customer') DEFAULT 'customer'
+    role ENUM('admin', 'customer') DEFAULT 'customer'
 );
 
--- Insert default admin
-INSERT INTO users (username, password, role)
-VALUES ('admin', '$2y$10$abcdefghijklmnopqrstuv1234567890ABCDEabcdeABCDE12345', 'admin');
--- NOTE: Replace the hashed password later with a real hash.
+-- INSERT ADMIN ACCOUNT (placeholder hash)
+-- You will update this later using update_admin.php
+INSERT INTO users (username, password, role) VALUES
+('admin', '$2y$10$placeholderhashplaceholderhashplacehol', 'admin');
 
 -- ===========================
 -- 2. SERVICES TABLE
 -- ===========================
-CREATE TABLE IF NOT EXISTS services (
+DROP TABLE IF EXISTS services;
+
+CREATE TABLE services (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    price DECIMAL(10,2) DEFAULT 0,
-    description TEXT
+    name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL
 );
 
--- Sample services
-INSERT INTO services (name, price, description) VALUES
-('Massage', 999.00, 'Relaxing body massage'),
-('Home Service', 1299.00, 'Home visit massage'),
-('Therapy', 1499.00, 'Therapeutic treatment session');
+-- SAMPLE SERVICES
+INSERT INTO services (name, price) VALUES
+('Massage', 999.00),
+('Home Service', 1299.00),
+('Therapy', 1499.00);
 
 -- ===========================
 -- 3. BOOKINGS TABLE
 -- ===========================
-CREATE TABLE IF NOT EXISTS bookings (
+DROP TABLE IF EXISTS bookings;
+
+CREATE TABLE bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    service_id INT NOT NULL,
     customer_name VARCHAR(150) NOT NULL,
-    status VARCHAR(150) NOT NULL,
+    service_id INT NOT NULL,
     booking_date DATE NOT NULL,
     booking_time TIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+    FOREIGN KEY (service_id) REFERENCES services(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
 );
+
+CREATE TABLE bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customer_name VARCHAR(150) NOT NULL,
+  service_id INT NOT NULL,
+  booking_date DATE NOT NULL,
+  booking_time TIME NOT NULL,
+  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+);
+
